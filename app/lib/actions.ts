@@ -90,7 +90,7 @@ export async function addApprover(formData: FormData) {
 
   if (items.length > 0) {
     await prisma.approvalCheck.createMany({
-      data: items.map((item) => ({
+      data: items.map((item: { id: string }) => ({
         itemId: item.id,
         approverId: approver.id,
       })),
@@ -158,7 +158,7 @@ export async function createApprovalItem(formData: FormData) {
       requester: requester || null,
       details,
       checks: {
-        create: approvers.map((approver) => ({
+        create: approvers.map((approver: { id: string }) => ({
           approverId: approver.id,
         })),
       },

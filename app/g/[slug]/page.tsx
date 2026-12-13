@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ApprovalCheck, ApprovalItem, Approver, Comment } from "@prisma/client";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -16,6 +17,15 @@ type GroupPageProps = {
   params: Promise<{
     slug: string;
   }>;
+};
+
+type ApprovalCheckWithApprover = ApprovalCheck & {
+  approver: Approver;
+};
+
+type ApprovalItemWithDetails = ApprovalItem & {
+  checks: ApprovalCheckWithApprover[];
+  comments: Comment[];
 };
 
 async function getGroupForMeta(slug: string) {
@@ -141,7 +151,7 @@ export default async function GroupPage({ params }: GroupPageProps) {
 
         <div className="chips">
           {group.approvers.length === 0 && <p className="empty">追加するとここに表示されます</p>}
-          {group.approvers.map((approver) => (
+          {group.approvers.map((approver: Approver) => (
             <EditApproverModal key={approver.id} approverId={approver.id} groupSlug={group.slug} currentName={approver.name} />
           ))}
         </div>
@@ -151,20 +161,20 @@ export default async function GroupPage({ params }: GroupPageProps) {
         groupId={group.id}
         groupSlug={group.slug}
         hasApprovers={group.approvers.length > 0}
-        items={group.approvalItems.map((item) => ({
+        items={group.approvalItems.map((item: ApprovalItemWithDetails) => ({
           id: item.id,
           title: item.title,
           requester: item.requester,
           details: item.details,
           createdAt: item.createdAt.toISOString(),
-          checks: item.checks.map((check) => ({
+          checks: item.checks.map((check: ApprovalCheckWithApprover) => ({
             id: check.id,
             approved: check.approved,
             approver: {
               name: check.approver.name,
             },
           })),
-          comments: item.comments.map((comment) => ({
+          comments: item.comments.map((comment: Comment) => ({
             id: comment.id,
             author: comment.author,
             body: comment.body,
